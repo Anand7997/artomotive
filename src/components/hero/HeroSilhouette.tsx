@@ -3,51 +3,110 @@
 import { useEffect, useRef } from 'react'
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 
+const COLUMNS = 4
+const ROWS = 3
+
+const TILE_MOTION = [
+  { x: -72, y: -34, rotate: -6 },
+  { x: -24, y: -58, rotate: 4 },
+  { x: 32, y: -54, rotate: -3 },
+  { x: 84, y: -22, rotate: 7 },
+  { x: -88, y: 8, rotate: 5 },
+  { x: -34, y: -10, rotate: -4 },
+  { x: 34, y: 12, rotate: 4 },
+  { x: 90, y: 4, rotate: -5 },
+  { x: -62, y: 54, rotate: -7 },
+  { x: -18, y: 72, rotate: 3 },
+  { x: 28, y: 68, rotate: -4 },
+  { x: 76, y: 50, rotate: 6 },
+]
+
 export default function HeroSilhouette() {
-  const svgRef = useRef<SVGSVGElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const tileRefs = useRef<HTMLDivElement[]>([])
 
   useEffect(() => {
-    if (!svgRef.current) return
-    const paths = Array.from(svgRef.current.querySelectorAll('path, circle, line'))
+    if (!frameRef.current) return
 
-    paths.forEach((el) => {
-      const geo = el as SVGGeometryElement
-      const length = geo.getTotalLength ? geo.getTotalLength() : 600
-      gsap.set(el, { strokeDasharray: length, strokeDashoffset: length })
-    })
+    const frame = frameRef.current
+    const tiles = tileRefs.current.filter(Boolean)
 
-    const tl = gsap.timeline({ delay: 1.4 })
-    tl.to(paths, {
-      strokeDashoffset: 0,
-      duration: 2.2,
-      stagger: 0.12,
-      ease: 'power2.out',
-    })
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        tiles,
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.9, stagger: 0.035, delay: 1.15, ease: 'power2.out' }
+      )
 
-    return () => { tl.kill() }
+      gsap.to(tiles, {
+        x: (_index, element) => Number((element as HTMLDivElement).dataset.x || 0),
+        y: (_index, element) => Number((element as HTMLDivElement).dataset.y || 0),
+        rotation: (_index, element) => Number((element as HTMLDivElement).dataset.rotate || 0),
+        scale: 0.96,
+        transformOrigin: 'center center',
+        ease: 'none',
+        stagger: {
+          each: 0.018,
+          from: 'center',
+        },
+        scrollTrigger: {
+          trigger: frame.closest('section') || frame,
+          start: 'top top',
+          end: '+=900',
+          scrub: 1.2,
+        },
+      })
+    }, frame)
+
+    return () => {
+      ctx.revert()
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger.vars.trigger === frame.closest('section') || trigger.vars.trigger === frame) {
+          trigger.kill()
+        }
+      })
+    }
   }, [])
 
   return (
-    <svg
-      ref={svgRef}
-      viewBox="0 0 530 210"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-full h-full"
-      style={{ stroke: '#C9A96E' }}
+    <div
+      ref={frameRef}
+      className="relative w-full overflow-visible"
+      style={{
+        aspectRatio: '778 / 370',
+        filter: 'drop-shadow(0 26px 42px rgba(var(--ink-rgb),0.22))',
+      }}
+      aria-label="Automotive metal wall art"
     >
-      <path d="M75 142 C75 142 95 110 115 95 C138 78 178 52 240 44 C292 37 352 40 392 57 C422 70 445 88 458 110 L470 142 L470 158 C470 163 465 167 460 167 L80 167 C75 167 70 163 70 158 Z" strokeWidth="1.8" fill="rgba(201,169,110,0.04)" />
-      <path d="M160 95 C172 72 212 54 258 50 C295 47 335 50 365 62 L375 95 Z" fill="rgba(0,0,0,0.4)" strokeWidth="0.8" />
-      <circle cx="145" cy="167" r="32" strokeWidth="1.8" fill="rgba(0,0,0,0.5)" />
-      <circle cx="145" cy="167" r="18" strokeWidth="1" fill="rgba(0,0,0,0.3)" />
-      <circle cx="145" cy="167" r="6" strokeWidth="0" fill="rgba(201,169,110,0.3)" />
-      <circle cx="385" cy="167" r="32" strokeWidth="1.8" fill="rgba(0,0,0,0.5)" />
-      <circle cx="385" cy="167" r="18" strokeWidth="1" fill="rgba(0,0,0,0.3)" />
-      <circle cx="385" cy="167" r="6" strokeWidth="0" fill="rgba(201,169,110,0.3)" />
-      <line x1="40" y1="199" x2="490" y2="199" strokeWidth="0.5" stroke="rgba(201,169,110,0.15)" />
-      <line x1="75" y1="180" x2="75" y2="195" strokeWidth="0.5" stroke="rgba(201,169,110,0.2)" />
-      <line x1="470" y1="180" x2="470" y2="195" strokeWidth="0.5" stroke="rgba(201,169,110,0.2)" />
-      <line x1="75" y1="192" x2="470" y2="192" strokeWidth="0.3" stroke="rgba(201,169,110,0.15)" strokeDasharray="4 4" />
-    </svg>
+      {Array.from({ length: COLUMNS * ROWS }).map((_, index) => {
+        const column = index % COLUMNS
+        const row = Math.floor(index / COLUMNS)
+        const motion = TILE_MOTION[index]
+
+        return (
+          <div
+            key={index}
+            ref={element => {
+              if (element) tileRefs.current[index] = element
+            }}
+            data-x={motion.x}
+            data-y={motion.y}
+            data-rotate={motion.rotate}
+            className="absolute bg-no-repeat"
+            style={{
+              left: `${(column * 100) / COLUMNS}%`,
+              top: `${(row * 100) / ROWS}%`,
+              width: `${100 / COLUMNS + 0.08}%`,
+              height: `${100 / ROWS + 0.08}%`,
+              opacity: 0,
+              backgroundImage: 'url("/products/porsche-wall-art.png")',
+              backgroundSize: `${COLUMNS * 100}% ${ROWS * 100}%`,
+              backgroundPosition: `${(column * 100) / (COLUMNS - 1)}% ${(row * 100) / (ROWS - 1)}%`,
+              willChange: 'transform, opacity',
+            }}
+          />
+        )
+      })}
+    </div>
   )
 }

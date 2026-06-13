@@ -1,81 +1,82 @@
 'use client'
 
-import { useRef } from 'react'
 import Image from 'next/image'
-import { Testimonial } from '@/lib/mock-data'
+import { products, Testimonial } from '@/lib/mock-data'
 
 interface Props {
   testimonial: Testimonial
-  isExpanded: boolean
-  onExpand: () => void
 }
 
-export default function EnthusiastCell({ testimonial, isExpanded, onExpand }: Props) {
+export default function EnthusiastCell({ testimonial }: Props) {
+  const productHref = `/products/${products.find(product => product.id === testimonial.productId)?.slug || testimonial.productId}`
+
   return (
     <div
-      className="relative overflow-hidden cursor-pointer group"
+      className="relative overflow-hidden group wall-enthusiast-cell"
       style={{
         breakInside: 'avoid',
-        marginBottom: '8px',
-        background: '#111111',
-        border: isExpanded ? '1px solid rgba(201,169,110,0.15)' : '1px solid rgba(255,255,255,0.04)',
-        transition: 'border-color 0.3s',
+        marginBottom: '10px',
+        background: 'var(--surface-2)',
+        border: '1px solid var(--line-soft)',
+        boxShadow: '0 10px 24px rgba(var(--ink-rgb),0.08)',
+        transition: 'border-color 0.3s, box-shadow 0.3s',
       }}
-      onClick={onExpand}
     >
-      <div className={`grid transition-all duration-500 ${isExpanded ? 'grid-cols-2' : 'grid-cols-1'}`}>
-        {/* Photo */}
-        <div className="relative overflow-hidden" style={{ minHeight: isExpanded ? '220px' : '180px' }}>
+      <div className="grid grid-cols-1 transition-all duration-500">
+        <div className="relative overflow-hidden" style={{ minHeight: '180px', background: 'var(--surface-1)' }}>
           <Image
             src={testimonial.image}
-            alt={`${testimonial.name} — ${testimonial.car}`}
+            alt={`${testimonial.name} - ${testimonial.car}`}
             fill
             className="object-cover scale-105 group-hover:scale-100 transition-transform duration-700"
-            style={{ opacity: isExpanded ? 0.5 : 0.38 }}
-            sizes="(max-width: 768px) 100vw, 33vw"
+            style={{ opacity: 0.72 }}
+            sizes="(max-width: 900px) 78vw, 33vw"
           />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.3) 60%, transparent 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, color-mix(in srgb, var(--surface-0) 84%, transparent) 0%, color-mix(in srgb, var(--surface-0) 18%, transparent) 58%, transparent 100%)' }} />
 
-          {!isExpanded && (
-            <>
-              <div className="absolute bottom-3 left-3 flex items-center justify-center"
-                style={{ width: '28px', height: '28px', background: 'rgba(201,169,110,0.15)', border: '1px solid rgba(201,169,110,0.25)', fontSize: '9px', color: '#C9A96E', fontWeight: 500 }}>
-                {testimonial.initials}
-              </div>
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div style={{ border: '1px solid rgba(201,169,110,0.3)', fontSize: '7px', letterSpacing: '0.2em', textTransform: 'uppercase', padding: '8px 16px', background: 'rgba(8,8,8,0.8)', color: '#C9A96E' }}>
-                  Read Story
-                </div>
-              </div>
-            </>
-          )}
+          <div
+            className="absolute bottom-3 left-3 flex items-center justify-center"
+            style={{
+              width: '28px',
+              height: '28px',
+              background: 'color-mix(in srgb, var(--surface-2) 78%, transparent)',
+              border: '1px solid rgba(var(--accent-rgb),0.28)',
+              fontSize: '11px',
+              color: 'var(--accent)',
+              fontWeight: 500,
+            }}
+          >
+            {testimonial.initials}
+          </div>
         </div>
 
-        {/* Story panel */}
-        {isExpanded && (
-          <div
-            className="flex flex-col justify-center p-6 slide-in-right"
-            style={{ background: '#0a0a0a', borderLeft: '1px solid rgba(255,255,255,0.05)' }}
-          >
-            <div className="mb-3" style={{ color: '#C9A96E', fontSize: '14px' }}>★★★★★</div>
-            <blockquote className="italic leading-relaxed mb-4"
-              style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', borderLeft: '1px solid rgba(201,169,110,0.2)', paddingLeft: '12px' }}>
-              "{testimonial.quote}"
-            </blockquote>
-            <div style={{ fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#C9A96E' }}>
-              {testimonial.name}
-            </div>
-            <div style={{ fontSize: '7px', color: 'rgba(255,255,255,0.3)', marginTop: '4px', letterSpacing: '0.06em' }}>
-              {testimonial.car} · {testimonial.location}
-            </div>
-            <button
-              className="self-start mt-5 transition-colors duration-300 hover:text-accent"
-              style={{ fontSize: '7.5px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'rgba(201,169,110,0.5)', border: '1px solid rgba(201,169,110,0.18)', padding: '8px 16px' }}
-              onClick={(e) => { e.stopPropagation(); window.location.href = `/products/${testimonial.productId}` }}>
-              Get the same piece →
-            </button>
+        <div
+          className="flex flex-col justify-center p-6 slide-in-right"
+          style={{ background: 'var(--surface-2)', borderTop: '1px solid var(--line-soft)' }}
+        >
+          <div className="mb-3" style={{ color: 'var(--accent)', fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            5.0 Customer Build
           </div>
-        )}
+          <blockquote
+            className="italic leading-relaxed mb-4"
+            style={{ fontSize: '15px', color: 'rgba(var(--muted-rgb),0.82)', borderLeft: '1px solid rgba(var(--accent-rgb),0.26)', paddingLeft: '12px' }}
+          >
+            &quot;{testimonial.quote}&quot;
+          </blockquote>
+          <div style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink)' }}>
+            {testimonial.name}
+          </div>
+          <div style={{ fontSize: '12px', color: 'rgba(var(--muted-rgb),0.66)', marginTop: '5px', letterSpacing: 0 }}>
+            {testimonial.car} / {testimonial.location}
+          </div>
+          <button
+            className="self-start mt-5 transition-colors duration-300 hover:text-accent"
+            style={{ fontSize: '11px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', border: '1px solid rgba(var(--accent-rgb),0.28)', padding: '9px 16px' }}
+            onClick={() => { window.location.href = productHref }}
+          >
+            Get the same piece
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -11,9 +11,9 @@ interface Props {
 }
 
 export default function MagneticButton({ children, className = '', style, onClick, strength = 0.35 }: Props) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLButtonElement>(null)
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: MouseEvent<HTMLButtonElement>) => {
     if (!ref.current) return
     const rect = ref.current.getBoundingClientRect()
     const x = e.clientX - rect.left - rect.width / 2
@@ -29,7 +29,8 @@ export default function MagneticButton({ children, className = '', style, onClic
   }
 
   return (
-    <div
+    <button
+      type="button"
       ref={ref}
       className={`magnetic-btn cursor-pointer select-none ${className}`}
       style={style}
@@ -38,6 +39,6 @@ export default function MagneticButton({ children, className = '', style, onClic
       onClick={onClick}
     >
       {children}
-    </div>
+    </button>
   )
 }

@@ -1,70 +1,72 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { UIEvent, WheelEvent, useState } from 'react'
 import { products } from '@/lib/mock-data'
+import { getLenis } from '@/lib/lenis'
 import ProductCard from './ProductCard'
 import ScrollReveal from '@/components/ui/ScrollReveal'
 
 export default function HorizontalRail() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const railRef = useRef<HTMLDivElement>(null)
-  const progressRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(1)
+  const [scrollProgress, setScrollProgress] = useState(0)
   const total = products.length
 
-  useEffect(() => {
-    if (!sectionRef.current || !railRef.current) return
-    const rail = railRef.current
-    const cardWidth = 288 // 272 + 16 gap
-    const totalScroll = cardWidth * (total - 3.5)
+  const handleScroll = (event: UIEvent<HTMLDivElement>) => {
+    const viewport = event.currentTarget
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth
+    const progress = maxScroll > 0 ? viewport.scrollLeft / maxScroll : 0
 
-    const ctx = gsap.context(() => {
-      gsap.to(rail, {
-        x: -totalScroll,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          pin: true,
-          scrub: 1.2,
-          start: 'top top',
-          end: `+=${totalScroll * 1.6}`,
-          onUpdate: (self) => {
-            const idx = Math.min(Math.round(self.progress * (total - 1)) + 1, total)
-            setActiveIndex(idx)
-            if (progressRef.current) {
-              progressRef.current.style.width = `${self.progress * 100}%`
-            }
-          },
-        },
-      })
-    }, sectionRef.current)
+    setScrollProgress(progress * 100)
+    setActiveIndex(Math.min(Math.round(progress * (total - 1)) + 1, total))
+  }
 
-    return () => ctx.revert()
-  }, [total])
+  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
+    if (event.shiftKey) return
+
+    const isMostlyVertical = Math.abs(event.deltaY) > Math.abs(event.deltaX)
+
+    if (!isMostlyVertical) return
+
+    event.preventDefault()
+    const lenis = getLenis()
+
+    if (lenis) {
+      lenis.scrollTo(window.scrollY + event.deltaY)
+      return
+    }
+
+    window.scrollBy({ top: event.deltaY, left: 0, behavior: 'auto' })
+  }
 
   return (
-    <section ref={sectionRef} className="bg-bg-dark overflow-hidden" id="collection">
+    <section className="bg-bg-dark overflow-hidden" id="collection">
       <div className="max-w-screen-2xl mx-auto px-8 lg:px-12 pt-20 pb-4">
         <ScrollReveal>
-          <div style={{ fontSize: '7.5px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(201,169,110,0.5)', marginBottom: '12px' }}>
-            — The Collection
+          <div style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(var(--accent-rgb),0.78)', marginBottom: '12px' }}>
+            The Collection
           </div>
           <div className="flex items-end justify-between mb-12">
-            <h2 style={{ fontSize: 'clamp(28px, 5vw, 52px)', fontWeight: 100, color: '#F4F0EA' }}>
-              Precision Metal Art
+            <h2 style={{ fontSize: 'clamp(28px, 5vw, 52px)', fontWeight: 100, color: 'var(--ink)' }}>
+              Precision <span style={{ color: 'var(--accent)', fontWeight: 700 }}>Metal Art</span>
             </h2>
-            <div className="flex items-center gap-3" style={{ fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.2)' }}>
+            <div className="flex items-center gap-3" style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(var(--muted-rgb),0.66)' }}>
               <span>{String(activeIndex).padStart(2, '0')}</span>
-              <span style={{ color: 'rgba(255,255,255,0.1)' }}>/</span>
+              <span style={{ color: 'rgba(var(--ink-rgb),0.24)' }}>/</span>
               <span>{String(total).padStart(2, '0')}</span>
             </div>
           </div>
         </ScrollReveal>
       </div>
 
-      <div className="px-8 lg:px-12 pb-12 overflow-hidden">
-        <div ref={railRef} className="horizontal-rail no-select" style={{ width: 'max-content' }}>
+      <div
+        className="horizontal-rail-viewport px-8 lg:px-12 pb-12"
+        onScroll={handleScroll}
+        onWheel={handleWheel}
+        role="region"
+        aria-label="Product collection"
+        tabIndex={0}
+      >
+        <div className="horizontal-rail no-select" style={{ width: 'max-content' }}>
           {products.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -72,8 +74,8 @@ export default function HorizontalRail() {
       </div>
 
       {/* Progress */}
-      <div className="mx-8 lg:mx-12 mb-8" style={{ height: '1px', background: 'rgba(255,255,255,0.05)' }}>
-        <div ref={progressRef} style={{ height: '1px', background: '#C9A96E', width: '0%', transition: 'none' }} />
+      <div className="mx-8 lg:mx-12 mb-8" style={{ height: '1px', background: 'var(--line-soft)' }}>
+        <div style={{ height: '1px', background: 'var(--accent)', width: `${scrollProgress}%`, transition: 'width 120ms ease-out' }} />
       </div>
     </section>
   )

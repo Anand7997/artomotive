@@ -10,19 +10,26 @@ export default function HeroArtFrame() {
 
   useEffect(() => {
     if (!frameRef.current) return
+
     const tl = gsap.timeline({ delay: 1.2 })
-    tl.fromTo(frameRef.current,
+    tl.fromTo(
+      frameRef.current,
       { opacity: 0, scale: 0.97 },
       { opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' }
     )
+
     if (labelRef.current) {
-      tl.fromTo(labelRef.current,
+      tl.fromTo(
+        labelRef.current,
         { opacity: 0, y: 10 },
         { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
         '-=0.3'
       )
     }
-    return () => { tl.kill() }
+
+    return () => {
+      tl.kill()
+    }
   }, [])
 
   return (
@@ -32,27 +39,36 @@ export default function HeroArtFrame() {
         className="relative w-full p-6 lg:p-10"
         style={{
           opacity: 0,
-          border: '1px solid rgba(255,255,255,0.06)',
+          border: '1px solid var(--line-soft)',
         }}
       >
-        {/* Gold border inner */}
-        <div className="absolute inset-0 pointer-events-none" style={{ border: '1px solid rgba(201,169,110,0.08)' }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ border: '1px solid rgba(var(--accent-rgb),0.12)' }} />
 
-        {/* Corner marks */}
-        <div className="absolute top-0 left-0 w-3 h-3" style={{ borderTop: '1px solid rgba(201,169,110,0.5)', borderLeft: '1px solid rgba(201,169,110,0.5)' }} />
-        <div className="absolute top-0 right-0 w-3 h-3" style={{ borderTop: '1px solid rgba(201,169,110,0.5)', borderRight: '1px solid rgba(201,169,110,0.5)' }} />
-        <div className="absolute bottom-0 left-0 w-3 h-3" style={{ borderBottom: '1px solid rgba(201,169,110,0.5)', borderLeft: '1px solid rgba(201,169,110,0.5)' }} />
-        <div className="absolute bottom-0 right-0 w-3 h-3" style={{ borderBottom: '1px solid rgba(201,169,110,0.5)', borderRight: '1px solid rgba(201,169,110,0.5)' }} />
+        <div className="absolute top-0 left-0 w-3 h-3" style={{ borderTop: '1px solid rgba(var(--accent-rgb),0.48)', borderLeft: '1px solid rgba(var(--accent-rgb),0.48)' }} />
+        <div className="absolute top-0 right-0 w-3 h-3" style={{ borderTop: '1px solid rgba(var(--accent-rgb),0.48)', borderRight: '1px solid rgba(var(--accent-rgb),0.48)' }} />
+        <div className="absolute bottom-0 left-0 w-3 h-3" style={{ borderBottom: '1px solid rgba(var(--accent-rgb),0.48)', borderLeft: '1px solid rgba(var(--accent-rgb),0.48)' }} />
+        <div className="absolute bottom-0 right-0 w-3 h-3" style={{ borderBottom: '1px solid rgba(var(--accent-rgb),0.48)', borderRight: '1px solid rgba(var(--accent-rgb),0.48)' }} />
 
-        {/* Gold glow */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(201,169,110,0.05) 0%, transparent 70%)' }} />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(var(--accent-rgb),0.09) 0%, transparent 70%)' }}
+        />
 
         <HeroSilhouette />
       </div>
 
-      <div ref={labelRef} className="mt-3" style={{ opacity: 0, fontSize: '8px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(201,169,110,0.45)' }}>
-        Porsche 911 · Brushed Steel · 24″×12″
+      <div
+        ref={labelRef}
+        className="mt-3"
+        style={{
+          opacity: 0,
+          fontSize: '11px',
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          color: 'rgba(var(--muted-rgb),0.62)',
+        }}
+      >
+        Scroll to dismantle the metalwork
       </div>
     </div>
   )

@@ -3,7 +3,6 @@
 import { useRef, MouseEvent } from 'react'
 import Image from 'next/image'
 import { Product } from '@/lib/mock-data'
-import { carSVGs } from '@/lib/car-svgs'
 import { useCart } from '@/context/CartContext'
 
 interface Props { product: Product }
@@ -11,6 +10,9 @@ interface Props { product: Product }
 export default function ProductCard({ product }: Props) {
   const cardRef = useRef<HTMLDivElement>(null)
   const { addItem } = useCart()
+  const hoverImage = product.hoverImage || product.image
+  const hasHoverImage = hoverImage !== product.image
+  const displayCategory = product.category || product.brand
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return
@@ -27,17 +29,15 @@ export default function ProductCard({ product }: Props) {
     cardRef.current.style.transition = 'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
   }
 
-  const paths = carSVGs[product.svgKey] || carSVGs.porsche911
-
   return (
     <div
       ref={cardRef}
       className="group flex-shrink-0 overflow-hidden cursor-pointer no-select"
       style={{
         width: '272px',
-        background: '#111111',
-        border: '1px solid rgba(255,255,255,0.05)',
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03)',
+        background: 'var(--surface-2)',
+        border: '1px solid var(--line-soft)',
+        boxShadow: '0 18px 38px rgba(var(--ink-rgb),0.12), 0 0 0 1px rgba(var(--ink-rgb),0.04)',
         transformStyle: 'preserve-3d',
         perspective: '800px',
         willChange: 'transform',
@@ -46,46 +46,51 @@ export default function ProductCard({ product }: Props) {
       onMouseLeave={handleMouseLeave}
     >
       {/* Image area */}
-      <div className="relative overflow-hidden" style={{ height: '172px', background: '#0a0a0a' }}>
+      <div className="relative overflow-hidden" style={{ height: '190px', background: product.darkBg ? 'var(--surface-1)' : 'var(--surface-0)' }}>
         <Image
-          src={product.image} alt={product.name} fill
-          className="object-cover transition-opacity duration-500"
-          style={{ opacity: 0.22 }}
+          src={product.image}
+          alt={product.imageAlt || product.name}
+          fill
+          className={`object-contain transition-all duration-500 ease-out ${hasHoverImage ? 'group-hover:opacity-0 group-focus-within:opacity-0' : 'group-hover:scale-105'}`}
           sizes="272px"
         />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #111 0%, transparent 60%)' }} />
-
-        {/* SVG silhouette */}
-        <div className="absolute inset-0 flex items-center justify-center p-5">
-          <svg viewBox="0 0 530 210" fill="none" xmlns="http://www.w3.org/2000/svg"
-            style={{ stroke: '#C9A96E', width: '100%', height: 'auto' }}
-            dangerouslySetInnerHTML={{ __html: paths }}
+        {hasHoverImage && (
+          <Image
+            src={hoverImage}
+            alt={product.hoverImageAlt || product.name}
+            fill
+            className="object-contain opacity-0 scale-[1.015] transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-105 group-focus-within:opacity-100 group-focus-within:scale-105"
+            sizes="272px"
           />
-        </div>
+        )}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, color-mix(in srgb, var(--surface-2) 82%, transparent) 0%, color-mix(in srgb, var(--surface-2) 18%, transparent) 48%, transparent 76%)' }} />
 
         {/* Badge */}
         {product.badge && (
           <div className="absolute top-3 left-3"
-            style={{ fontSize: '6px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#C9A96E', border: '1px solid rgba(201,169,110,0.3)', background: 'rgba(8,8,8,0.8)', padding: '3px 8px' }}>
+            style={{ fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', border: '1px solid rgba(var(--accent-rgb),0.3)', background: 'color-mix(in srgb, var(--surface-2) 86%, transparent)', padding: '5px 9px' }}>
             {product.badge}
           </div>
         )}
 
         {/* Hover add strip */}
-        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-center py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"
-          style={{ background: 'rgba(201,169,110,0.9)' }}
-          onClick={(e) => { e.stopPropagation(); addItem(product, product.materials[0], product.sizes[1]) }}>
-          <span style={{ fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#080808', fontWeight: 600 }}>Add to Cart</span>
-        </div>
+        <button
+          type="button"
+          className="absolute bottom-0 left-0 right-0 flex items-center justify-center py-3 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-out"
+          style={{ background: 'rgba(var(--accent-rgb),0.94)' }}
+          onClick={(e) => { e.stopPropagation(); addItem(product, product.materials[0], product.sizes[1]) }}
+        >
+          <span style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink)', fontWeight: 700 }}>Add to Cart</span>
+        </button>
       </div>
 
       {/* Body */}
       <div className="p-4" onClick={() => window.location.href = `/products/${product.slug}`}>
-        <div style={{ fontSize: '7px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#C9A96E', marginBottom: '6px' }}>{product.brand}</div>
-        <div style={{ fontSize: '13px', fontWeight: 300, color: '#F4F0EA', lineHeight: 1.3, marginBottom: '4px' }}>
+        <div style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '7px' }}>{displayCategory}</div>
+        <div style={{ fontSize: '16px', fontWeight: 400, color: 'var(--ink)', lineHeight: 1.35, marginBottom: '5px' }}>
           {product.name.replace(product.brand + ' ', '')}
         </div>
-        <div style={{ fontSize: '11px', color: 'rgba(106,106,106,0.7)' }}>From ${product.basePrice}</div>
+        <div style={{ fontSize: '14px', color: 'rgba(var(--muted-rgb),0.78)' }}>From ${product.basePrice}</div>
       </div>
     </div>
   )

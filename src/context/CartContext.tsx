@@ -10,6 +10,7 @@ export interface CartItem {
   size: Size
   quantity: number
   price: number
+  shopifyVariantId?: string
 }
 
 interface CartContextType {
@@ -36,7 +37,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems(prev => {
       const existing = prev.find(i => i.id === id)
       if (existing) return prev.map(i => i.id === id ? { ...i, quantity: i.quantity + 1 } : i)
-      return [...prev, { id, product, material, size, quantity: 1, price }]
+      return [...prev, { id, product, material, size, quantity: 1, price, shopifyVariantId: product.shopifyVariantId }]
     })
     setIsOpen(true)
   }

@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AUTORQ
 
-## Getting Started
+Custom precision metalworks storefront built with Next.js, Tailwind CSS, GSAP, Lenis, and Framer Motion.
 
-First, run the development server:
+The UI covers metal wall art, key stands, pen stands, clocks, cycle gear docks, helmet stands, nameplates, desk pieces, and custom product commissions. Shopify export is intentionally a later phase.
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server normally starts at `http://localhost:3000`. If that port is busy, Next.js will choose another port.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Shopify Checkout Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This repo is a custom storefront, not a Shopify Liquid theme. Shopify will later power products, variants, inventory, payments, and hosted checkout through the Storefront API.
 
-## Learn More
+1. Copy `.env.example` to `.env.local`.
+2. Fill `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_ACCESS_TOKEN`, and `SHOPIFY_API_VERSION`.
+3. Add the `NEXT_PUBLIC_SHOPIFY_VARIANT_*` values for the catalog products.
+4. Restart the dev server.
+5. Test Add to Cart, then Proceed to Checkout.
 
-To learn more about Next.js, take a look at the following resources:
+The checkout API route is `src/app/api/shopify/checkout/route.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+For the full handoff plan, read `SHOPIFY_EXPORT.md`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verification
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```

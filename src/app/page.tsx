@@ -1,9 +1,10 @@
 import HeroSection from '@/components/hero/HeroSection'
+import PorscheMotionHero from '@/components/hero/PorscheMotionHero'
+import CategoryShowcase from '@/components/products/CategoryShowcase'
 import CinematicRow from '@/components/products/CinematicRow'
 import HorizontalRail from '@/components/products/HorizontalRail'
 import BrandStatement from '@/components/sections/BrandStatement'
 import WallOfEnthusiasts from '@/components/social/WallOfEnthusiasts'
-import FooterCTA from '@/components/sections/FooterCTA'
 import Footer from '@/components/footer/Footer'
 import { products } from '@/lib/mock-data'
 
@@ -12,9 +13,13 @@ export default function HomePage() {
 
   return (
     <>
+      <PorscheMotionHero />
+
+      <CategoryShowcase />
+
       <HeroSection />
 
-      <section id="featured">
+      <section id="featured" className="featured-rows">
         {featured.map((product, i) => (
           <CinematicRow key={product.id} product={product} index={i} />
         ))}
@@ -25,8 +30,6 @@ export default function HomePage() {
       <BrandStatement />
 
       <WallOfEnthusiasts />
-
-      <FooterCTA />
 
       <Footer />
     </>
